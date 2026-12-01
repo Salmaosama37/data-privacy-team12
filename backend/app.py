@@ -35,6 +35,7 @@ from governance import (NOTIFY_PARTIES, POLICY, Governance,      # noqa: E402
 from security import totp                                        # noqa: E402
 from security.audit import AuditLog                              # noqa: E402
 from security.crypto_store import CryptoStore                    # noqa: E402
+from security.ratelimit import LoginRateLimiter                   # noqa: E402
 from security.rbac import PERMISSIONS, ROLES, requires           # noqa: E402
 from security.users import UserStore, password_problem           # noqa: E402
 
@@ -66,8 +67,9 @@ def create_app(data_dir=None, instance_dir=None, tls=None):
     users = UserStore(crypto, os.path.join(instance_dir, "users.json.enc"))
     gov = Governance(crypto, instance_dir)
     exp = Experiment(data_dir, read_encrypted=crypto.read_encrypted)
-    app.extensions["plab"] = dict(crypto=crypto, audit=audit, users=users, gov=gov, exp=exp)
-
+    limiter = LoginRateLimiter()
+    app.extensions["plab"] = dict(crypto=crypto, audit=audit, users=users, gov=gov, exp=exp,
+                                  limiter=limiter)
     creds = users.bootstrap()
     app.config["BOOTSTRAP_CREDS"] = creds
     if creds:
@@ -157,14 +159,25 @@ def create_app(data_dir=None, instance_dir=None, tls=None):
     def login():
         b = body()
         username, pw = str(b.get("username", ""))[:64], str(b.get("password", ""))[:256]
+        ip = request.remote_addr
+        wait = limiter.seconds_blocked(ip)
+        if wait:
+            g.audit("security.rate_limited", outcome="blocked", user=username or "?",
+                    detail={"retry_after": wait})
+            return (jsonify(error="Too many failed sign-ins from this computer. "
+                                  "Try again in %d seconds." % wait),
+                    429, {"Retry-After": str(wait)})
         ok, reason = users.check_password(username, pw)
         if not ok:
+            if limiter.record_failure(ip):
+                g.audit("security.rate_limited", outcome="blocked_now", user=username or "?")
             g.audit("auth.login", outcome="fail", user=username or "?",
                     detail={"reason": reason})
             msg = {"locked": "Account locked for 5 minutes after repeated failures.",
                    "locked_now": "Too many failures: account locked for 5 minutes.",
                    "disabled": "Account disabled."}.get(reason, "Invalid username or password.")
             return jsonify(error=msg), 401
+        limiter.record_success(ip)
         session.clear()                           # stop session fixation
         session["pending"] = username
         session["pending_ts"] = time.time()
@@ -186,6 +199,7 @@ def create_app(data_dir=None, instance_dir=None, tls=None):
             session.clear()
             return jsonify(error="Account locked or disabled."), 401
         if not users.check_totp(name, str(body().get("code", ""))):
+            limiter.record_failure(request.remote_addr)
             g.audit("auth.mfa", outcome="fail", user=name, role=rec["role"])
             return jsonify(error="Wrong or already-used code."), 401
         session.clear()
