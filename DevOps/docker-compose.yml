@@ -1,0 +1,19 @@
+services:
+  web:
+    build:
+      context: ..
+      dockerfile: DevOps/Dockerfile
+    ports:
+      - "5000:5000"
+    volumes:
+      - ../data:/app/data:ro          # dataset (plain or .enc), read-only
+      - ../instance:/app/instance     # master key, users, releases, audit log
+    environment:
+      - DATA_DIR=/app/data
+      - INSTANCE_DIR=/app/instance
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped

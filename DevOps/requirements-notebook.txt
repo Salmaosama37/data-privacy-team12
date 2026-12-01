@@ -1,0 +1,2 @@
+# Only needed to run notebooks/analysis.ipynb (VS Code Jupyter extension uses ipykernel)
+ipykernel>=6.29

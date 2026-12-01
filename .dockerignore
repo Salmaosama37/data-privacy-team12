@@ -1,0 +1,12 @@
+.git
+.github
+.venv
+__pycache__
+*.pyc
+data/
+instance/
+arx/
+old_backup/
+old-backup/
+notebooks/
+docs/

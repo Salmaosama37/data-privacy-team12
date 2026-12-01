@@ -1,0 +1,38 @@
+# SECRETS - never commit these
+instance/
+master.key
+*.key
+*.pem
+*.p12
+*.pfx
+.env
+.env.*
+secrets/
+
+# DATA - each member downloads their own
+data/adult.*
+data/bank*
+data/*.csv
+data/*.enc
+*.enc
+arx/
+
+# Python / virtual environments (.venv, .venv-pin, ...)
+.venv*/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Generated output
+docs/figures/
+old_backup/
+old-backup/
+
+# Editor / OS clutter
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store

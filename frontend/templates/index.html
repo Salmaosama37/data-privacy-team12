@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>De-identification Lab</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>De-identification Lab</h1>
+    <p class="muted">Re-identification attack before and after anonymisation</p>
+  </div>
+  <div id="whoami" class="who hidden">
+    <span id="who-name"></span> <span id="who-role" class="badge"></span>
+    <span id="who-tls" class="badge"></span>
+    <button id="btn-logout" class="ghost">Log out</button>
+  </div>
+</header>
+
+<!-- ============================== LOGIN ============================== -->
+<main id="view-login" class="narrow">
+  <section class="card">
+    <h2>Sign in</h2>
+    <form id="form-login" autocomplete="off">
+      <label>Username <input id="lg-user" required maxlength="64" autocomplete="username"></label>
+      <label>Password <input id="lg-pass" type="password" required autocomplete="current-password"></label>
+      <button type="submit">Continue</button>
+    </form>
+    <div id="lg-msg" class="status"></div>
+  </section>
+</main>
+
+<main id="view-mfa" class="narrow hidden">
+  <section class="card">
+    <h2>Two-factor authentication</h2>
+    <div id="mfa-setup" class="hidden">
+      <p>First login: add this account to an authenticator app
+        (Google / Microsoft Authenticator &rarr; <b>+</b> &rarr; <b>Enter a setup key</b>,
+        type <b>time-based</b>).</p>
+      <p>Setup key: <code id="mfa-secret" class="secret"></code></p>
+      <details><summary>otpauth URI</summary><code id="mfa-uri" class="wrap"></code></details>
+    </div>
+    <form id="form-mfa" autocomplete="off">
+      <label>6-digit code <input id="mfa-code" inputmode="numeric" maxlength="6" required></label>
+      <button type="submit">Verify</button>
+    </form>
+    <div id="mfa-msg" class="status"></div>
+  </section>
+</main>
+
+<main id="view-password" class="narrow hidden">
+  <section class="card">
+    <h2>Set a new password</h2>
+    <p class="muted">At least 12 characters with upper-case, lower-case and digits.</p>
+    <form id="form-pw" autocomplete="off">
+      <label>Current password <input id="pw-old" type="password" required></label>
+      <label>New password <input id="pw-new" type="password" required minlength="12"></label>
+      <button type="submit">Change password</button>
+    </form>
+    <div id="pw-msg" class="status"></div>
+  </section>
+</main>
+
+<!-- =============================== APP =============================== -->
+<main id="view-app" class="hidden">
+  <nav class="tabs" id="tabs">
+    <button data-tab="lab" data-perm="attack.run">Lab</button>
+    <button data-tab="releases" data-perm="release.view">Releases</button>
+    <button data-tab="incidents" data-perm="incident.manage">Incident response</button>
+    <button data-tab="admin" data-perm="users.manage">Admin &amp; audit</button>
+    <button id="btn-pw" class="ghost right">Change password</button>
+  </nav>
+  <div id="global-status" class="status"></div>
+
+  <!-- ------------------------------- LAB ------------------------------ -->
+  <div class="tab" id="tab-lab">
+    <section class="card">
+      <h2>1. Prepare the data</h2>
+      <p class="hint">Loads the dataset (decrypting it if it is encrypted at rest), cleans it,
+        adds the agency's direct identifiers, <b>masks</b> them, and builds the released file
+        and the attacker's public register.</p>
+      <div class="row">
+        <label>Dataset <select id="dataset"></select></label>
+        <label>Random seed <input id="seed" type="number" value="42" min="0"></label>
+        <button id="btn-prepare">Load and prepare</button>
+      </div>
+      <div id="prepare-out" class="out"></div>
+      <div id="masking" class="hidden">
+        <h3>Masking: internal table vs. released table</h3>
+        <div>
+          <div id="internal-wrap"><h4>Internal (steward only)</h4><div class="tablewrap"><table id="tbl-internal"></table></div></div>
+          <div><h4>Released after masking</h4><div class="tablewrap"><table id="tbl-masked"></table></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2. Live attack: before and after</h2>
+      <div class="controls">
+        <label>k <input id="k-num" type="number" min="1" max="1000" value="5">
+          <input id="k-range" type="range" min="1" max="100" value="5"></label>
+        <label>l (distinct sensitive values) <select id="l">
+          <option value="1">1 (off)</option><option value="2">2</option></select></label>
+        <label>t-closeness <select id="t">
+          <option value="off">off</option><option>0.5</option><option>0.4</option>
+          <option>0.3</option><option>0.25</option><option>0.2</option>
+          <option>0.15</option><option>0.1</option></select></label>
+        <label>Max suppression <span id="s-val">5%</span>
+          <input id="s-range" type="range" min="0" max="20" value="5"></label>
+      </div>
+      <div class="row">
+        <button id="btn-before" disabled>Attack masked-only release</button>
+        <button id="btn-after" disabled>Anonymise and re-attack</button>
+        <label class="inline"><input type="checkbox" id="live" checked> update live when settings change</label>
+        <a id="dl-candidate" class="link hidden" href="#">Download candidate CSV (for ARX check)</a>
+      </div>
+      <div class="compare">
+        <div class="panel"><h3>Before: masked only</h3>
+          <div class="bigs"><div><div class="big bad" id="b-exact">-</div><div class="sub">exact re-identification</div></div>
+            <div><div class="big bad" id="b-exp">-</div><div class="sub">expected re-identification</div></div></div>
+          <ul id="b-list" class="kv"></ul></div>
+        <div class="arrow">&rarr;</div>
+        <div class="panel"><h3>After: <span id="a-title">anonymised</span></h3>
+          <div class="bigs"><div><div class="big good" id="a-exact">-</div><div class="sub">exact re-identification</div></div>
+            <div><div class="big good" id="a-exp">-</div><div class="sub">expected re-identification</div></div></div>
+          <ul id="a-list" class="kv"></ul>
+          <div id="a-node" class="node"></div></div>
+      </div>
+      <details class="explain"><summary>What do these numbers mean?</summary>
+        <ul>
+          <li><b>Exact re-identification</b>: attacker links a register name to a record whose
+            quasi-identifiers are unique in both files, and is right.</li>
+          <li><b>Expected re-identification</b>: attacker picks a random record from the matching
+            group; chance of success is 1/group size. At most 1/k after k-anonymity, so it
+            keeps falling as k grows.</li>
+          <li><b>Highest individual risk</b> = 1 / smallest group size.</li>
+          <li><b>Homogeneity exposure</b>: people whose whole group has one sensitive value, so it
+            leaks without identification (l-diversity stops this).</li>
+          <li><b>Attribute inference</b>: attacker guesses the group's majority value. Compare with the
+            baseline of always guessing the overall majority (t-closeness pushes it down to that).</li>
+        </ul>
+      </details>
+    </section>
+
+    <section class="card">
+      <h2>3. Privacy vs. utility across k</h2>
+      <div class="row">
+        <label>k values <input id="sweep-ks" value="1, 2, 5, 10, 20, 50"></label>
+        <button id="btn-sweep" disabled>Run sweep</button>
+        <span class="muted">uses the l, t and suppression settings above</span>
+      </div>
+      <div class="charts">
+        <div><h3>Re-identification (%)</h3><div id="ch-reid"></div></div>
+        <div><h3>Attribute disclosure (%)</h3><div id="ch-attr"></div></div>
+        <div><h3>Classifier accuracy (%)</h3><div id="ch-acc"></div></div>
+        <div><h3>Aggregate query error (pp)</h3><div id="ch-q"></div></div>
+        <div><h3>Information loss and suppression (%)</h3><div id="ch-loss"></div></div>
+      </div>
+      <div class="tablewrap"><table id="tbl-sweep"></table></div>
+    </section>
+  </div>
+
+  <!-- ----------------------------- RELEASES --------------------------- -->
+  <div class="tab hidden" id="tab-releases">
+    <section class="card" data-perm="release.publish">
+      <h2>Publish a release</h2>
+      <p class="hint">Publishes the current Lab settings. The server re-checks the release policy:
+        <span id="policy-text"></span></p>
+      <button id="btn-publish">Publish current settings</button>
+      <div id="publish-msg" class="status"></div>
+    </section>
+    <section class="card">
+      <h2>Releases</h2>
+      <div class="tablewrap"><table id="tbl-releases"></table></div>
+    </section>
+    <section class="card" data-role="researcher">
+      <h2>Access-control check</h2>
+      <p class="hint">Researchers may only download published releases. Try an action reserved
+        for analysts; the server should refuse it and write it to the audit log.</p>
+      <button id="btn-forbidden" class="danger">Try to run the attack</button>
+      <div id="forbidden-msg" class="status"></div>
+    </section>
+  </div>
+
+  <!-- ----------------------------- INCIDENTS -------------------------- -->
+  <div class="tab hidden" id="tab-incidents">
+    <section class="card">
+      <h2>Report a re-identification</h2>
+      <p class="hint">Opening an incident <b>immediately withdraws</b> the release (contain), then walk
+        through assess &rarr; notify &rarr; strengthen &rarr; close.</p>
+      <div class="row">
+        <label>Release <select id="inc-release"></select></label>
+        <label>Severity <select id="inc-sev"><option>critical</option><option selected>high</option>
+          <option>medium</option><option>low</option></select></label>
+      </div>
+      <label>What happened? <textarea id="inc-desc" rows="2" maxlength="1000"
+        placeholder="e.g. A journalist matched a record in the release to a named person using a voter list."></textarea></label>
+      <button id="btn-incident" class="danger">Open incident and withdraw release</button>
+      <div id="inc-msg" class="status"></div>
+    </section>
+    <div id="incidents"></div>
+  </div>
+
+  <!-- ------------------------------- ADMIN ---------------------------- -->
+  <div class="tab hidden" id="tab-admin">
+    <section class="card">
+      <h2>Users</h2>
+      <div class="tablewrap"><table id="tbl-users"></table></div>
+      <div class="row">
+        <label>New username <input id="nu-name" maxlength="32"></label>
+        <label>Role <select id="nu-role"></select></label>
+        <button id="btn-newuser">Create user</button>
+      </div>
+      <div id="nu-msg" class="status"></div>
+    </section>
+    <section class="card">
+      <h2>Audit log</h2>
+      <div class="row">
+        <button id="btn-audit">Refresh</button>
+        <button id="btn-verify">Verify integrity (HMAC chain)</button>
+        <label>Filter <select id="audit-filter"><option value="">all</option>
+          <option>auth</option><option>access</option><option>release</option>
+          <option>incident</option><option>attack</option><option>users</option>
+          <option>security</option></select></label>
+      </div>
+      <div id="verify-msg" class="status"></div>
+      <div class="tablewrap tall"><table id="tbl-audit"></table></div>
+    </section>
+  </div>
+</main>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
