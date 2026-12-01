@@ -28,3 +28,7 @@ and what each member worked on. Add a dated line every time you work.
 | Nermeen | |
 | Salma | GitHub repo + CI, pinned dependencies, login/MFA/session timeout, demo + rehearsals |
 | 2026-12-01 | Salma | Created private GitHub repo and added team; hardened .gitignore (.venv-pin, .env, *.pem) and added .gitattributes (LF for .sh/Dockerfile/yml); updated CI actions to v6 (Node.js 24 warnings); pinned all 8 dependencies after checking Python 3.12 + Windows wheels; 30 tests pass | git push; pytest; pip download checks | Actions screenshots |
+
+
+| 2026-12-01 | Jana | Set up project locally; tested Docker for the first time (app runs in container, numbers match: 47,985 cleaned, 18.1% unique) | py -m venv .venv; pip install -r DevOps/requirements.txt; docker compose up --build | screenshots docker-terminal.png, docker-app.png |
+| 2026-12-01 | Jana | Added nginx TLS reverse proxy (HTTPS on 8443, 8080 redirects, app port 5000 no longer reachable). Problem: read-only container made gunicorn fail to create its control socket in /home/app; fixed by setting HOME=/tmp (tmpfs). Audit log shows Docker gateway IP 172.19.0.1, so forwarded IP works | tools/make_cert.py; docker compose up --build | PR jana/reverse-proxy, proxy-https.png |
