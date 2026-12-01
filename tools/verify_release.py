@@ -47,7 +47,7 @@ def main():
     e = experiment(a.dataset, a.seed)
     spec = e.spec
     domain = {q: e.released[q].unique() for q in spec.qis}
-    df = pd.read_csv(a.csv, dtype=str, keep_default_na=False)
+    df = pd.read_csv(a.csv, dtype=str, keep_default_na=False, sep=None, engine="python")  # , or ; (ARX)
     missing = [c for c in spec.qis + [spec.sensitive] if c not in df.columns]
     if missing:
         raise SystemExit("columns missing from file: %s" % missing)
