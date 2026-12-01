@@ -25,10 +25,15 @@ and what each member worked on. Add a dated line every time you work.
 | 2026-12-01 | Jomana | Recorded final results on Adult and Bank (seed 42); Adult matches the frozen numbers; found Bank accuracy equals the majority baseline | app Lab tab; docs/RESULTS.md | PR: final-results, 14 screenshots |
 
 | Jana | |
-| Nermeen | |
+
+| Nermeen | Frontend lead: page layout, Lab tab, charts, Incident response and Admin tabs; CSP and security headers, CSRF token, safe rendering with esc(); ARX export and verifier, chart tool, analysis notebook, ARX cross-check |
+
+
 | Salma | GitHub repo + CI, pinned dependencies, login/MFA/session timeout, demo + rehearsals |
 | 2026-12-01 | Salma | Created private GitHub repo and added team; hardened .gitignore (.venv-pin, .env, *.pem) and added .gitattributes (LF for .sh/Dockerfile/yml); updated CI actions to v6 (Node.js 24 warnings); pinned all 8 dependencies after checking Python 3.12 + Windows wheels; 30 tests pass | git push; pytest; pip download checks | Actions screenshots |
 
 
 | 2026-12-01 | Jana | Set up project locally; tested Docker for the first time (app runs in container, numbers match: 47,985 cleaned, 18.1% unique) | py -m venv .venv; pip install -r DevOps/requirements.txt; docker compose up --build | screenshots docker-terminal.png, docker-app.png |
 | 2026-12-01 | Jana | Added nginx TLS reverse proxy (HTTPS on 8443, 8080 redirects, app port 5000 no longer reachable). Problem: read-only container made gunicorn fail to create its control socket in /home/app; fixed by setting HOME=/tmp (tmpfs). Audit log shows Docker gateway IP 172.19.0.1, so forwarded IP works | tools/make_cert.py; docker compose up --build | PR jana/reverse-proxy, proxy-https.png |
+
+| 2026-12-01 | Nermeen | Cloned the repo and set up (35 tests pass); reviewed Jana's PR #5. ARX cross-check (N1): replaced tools/verify_release.py with the version that reads , or ; files, exported the masked Adult release and hierarchies, and anonymised in ARX at k = 5 and k = 20 (distinct l = 2 on income, 5% suppression, Loss with arithmetic mean, optimal global search). ARX chose the same generalisation as our app both times ([2,0,1,0,3,2] and [3,0,1,0,3,2]); verify_release.py gives PASS for k and l and identical risk (k = 5: 4.22% suppressed, 146 groups, 0.48% expected re-ID; k = 20: 3.92% suppressed, 69 groups, smallest 23, 0.23% expected re-ID). Only the information-loss score differs (ARX 24.67% / 26.47% vs ours 21.8% / 23.9%) because the tools compute Loss differently. Charts (N2) for Adult k-only, l = 2, l = 2 + t = 0.3 and Bank, all matching the app; notebook (N3) runs in VS Code Jupyter with the same numbers. Problems: ARX imported age as Integer, so I set every column to String; Export data was greyed out in Explore results and works from Analyze utility; the save dialog opened in the hierarchies folder; Jupyter needed the Python extension and ipykernel; VS Code reformatted the notebook on save, so I restored it instead of committing a no-op change. | python tools/arx_export.py; python tools/verify_release.py arx/arx_k5_l2.csv --k 5 --l 2; python tools/verify_release.py arx/arx_k20_l2.csv --k 20 --l 2; python tools/make_charts.py (4 runs); pip install -r DevOps/requirements-notebook.txt | PR nermeen/arx-crosscheck; arx-k5-l2.png, arx-k20-l2.png, verify-arx-k5.png, verify-arx-k20.png, app-k20-l2.png |
