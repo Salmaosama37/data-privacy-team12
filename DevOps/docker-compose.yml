@@ -3,17 +3,34 @@ services:
     build:
       context: ..
       dockerfile: DevOps/Dockerfile
-    ports:
-      - "5000:5000"
+    expose:
+      - "5000"                        # reachable only by the proxy, not from outside
     volumes:
-      - ../data:/app/data:ro          # dataset (plain or .enc), read-only
-      - ../instance:/app/instance     # master key, users, releases, audit log
+      - ../data:/app/data:ro
+      - ../instance:/app/instance
     environment:
       - DATA_DIR=/app/data
       - INSTANCE_DIR=/app/instance
+      - TLS=0                         # nginx does HTTPS, the app speaks plain HTTP inside Docker
+      - BEHIND_TLS_PROXY=1            # trust nginx's headers for client IP and https
+      - HOME=/tmp  
     read_only: true
     tmpfs:
       - /tmp
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+  proxy:
+    image: nginx:1.27-alpine
+    ports:
+      - "8443:443"                    # https://localhost:8443
+      - "8080:80"                     # http://localhost:8080 redirects to https
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ../instance/certs:/etc/nginx/certs:ro
+    depends_on:
+      - web
     security_opt:
       - no-new-privileges:true
     restart: unless-stopped

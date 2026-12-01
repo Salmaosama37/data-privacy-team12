@@ -61,6 +61,12 @@ def create_app(data_dir=None, instance_dir=None, tls=None):
         MAX_CONTENT_LENGTH=64 * 1024,
         TLS=tls,
     )
+    if os.environ.get("BEHIND_TLS_PROXY") == "1":
+        # nginx handles HTTPS in front of us: trust ITS headers for the real
+        # client IP (audit log, rate limiting) and the original https scheme.
+        from werkzeug.middleware.proxy_fix import ProxyFix
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+        app.config.update(SESSION_COOKIE_SECURE=True, TLS=True)
 
     crypto = CryptoStore(instance_dir)
     audit = AuditLog(os.path.join(instance_dir, "audit.log"), crypto.subkey("audit-log"))
