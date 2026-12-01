@@ -5,7 +5,8 @@ and what each member worked on. Add a dated line every time you work.
 
 | Date | Who | What was done | Commands / config | Evidence |
 |---|---|---|---|---|
-| | | | | |
+| 2026-11-30 | Salma | Set up the project on my laptop and ran it; signed in as steward; encrypted the 3 datasets. Problems: python not found (used py), sign-in button did nothing because Windows served .js as text/plain and our nosniff header blocked it (fixed via registry .js Content Type; permanent fix in app.py), venv broken after re-running setup (deleted and rebuilt .venv) | py -m venv .venv; pip install -r DevOps/requirements.txt; python backend\app.py; python tools\encrypt_dataset.py --delete-plaintext | 30 passed; screenshots of app + encrypted files |
+| 2026-12-01 | Salma | Created private GitHub repo data-privacy-team12 and added the team; hardened .gitignore (.venv-pin, .env, *.pem, *.key) after testing it with fake secrets; added .gitattributes so .sh/Dockerfile/yml keep LF endings; updated CI actions to checkout@v6 and setup-python@v6 to clear Node.js 20 warnings; pinned all 8 dependencies after checking wheels exist for Python 3.12 (CI/Docker) and Windows | git init; git push -u origin main; pip freeze; pip install in fresh .venv-pin; pytest | CI runs #1 and #5 green (test, security, docker); first PR merged |
 
 ## Setup notes
 - Python version:
@@ -18,5 +19,5 @@ and what each member worked on. Add a dated line every time you work.
 | Jomana | |
 | Jana | |
 | Nermeen | |
-| Salma | |
+| Salma | GitHub repo + CI, pinned dependencies, login/MFA/session timeout, demo + rehearsals |
 | 2026-12-01 | Salma | Created private GitHub repo and added team; hardened .gitignore (.venv-pin, .env, *.pem) and added .gitattributes (LF for .sh/Dockerfile/yml); updated CI actions to v6 (Node.js 24 warnings); pinned all 8 dependencies after checking Python 3.12 + Windows wheels; 30 tests pass | git push; pytest; pip download checks | Actions screenshots |
