@@ -17,6 +17,7 @@ and what each member worked on. Add a dated line every time you work.
 | Member | Areas |
 |---|---|
 | Jomana | |
+| 2026-12-01 | Jomana | Cloned repo; fixed .js/.css MIME types so sign-in works on Windows | git clone; mimetypes.add_type | PR: js-mime-fix |
 | Jana | |
 | Nermeen | |
 | Salma | GitHub repo + CI, pinned dependencies, login/MFA/session timeout, demo + rehearsals |

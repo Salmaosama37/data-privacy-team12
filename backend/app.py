@@ -11,6 +11,7 @@ Security controls in this file:
   * HTTPS when a certificate exists (tools/make_cert.py)
 """
 import io
+import mimetypes
 import os
 import secrets
 import sys
@@ -19,6 +20,11 @@ import time
 from flask import Flask, Response, g, jsonify, render_template, request, session
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+# Windows can map .js to text/plain; with our nosniff header the browser then
+# refuses to run app.js (the sign-in button does nothing). Force the right types.
+mimetypes.add_type("application/javascript", ".js")
+mimetypes.add_type("text/css", ".css")
 
 import config                                                    # noqa: E402
 from core.anonymize import T_OFF                                 # noqa: E402
