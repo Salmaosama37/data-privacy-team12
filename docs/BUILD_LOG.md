@@ -17,7 +17,11 @@ and what each member worked on. Add a dated line every time you work.
 | Member | Areas |
 |---|---|
 | Jomana | |
+
 | 2026-12-01 | Jomana | Cloned repo; fixed .js/.css MIME types so sign-in works on Windows | git clone; mimetypes.add_type | PR: js-mime-fix |
+
+| 2026-12-01 | Jomana | IP rate limiting (10 failures / 5 min per IP) + freeze tests for the attack; fixed an indentation error from pasting into app.py | security/ratelimit.py, app.py login/mfa hooks, DevOps/tests/test_extras.py | PR: rate-limit-and-freeze, 35 tests passed, 2 screenshots |
+
 | Jana | |
 | Nermeen | |
 | Salma | GitHub repo + CI, pinned dependencies, login/MFA/session timeout, demo + rehearsals |
