@@ -1,4 +1,4 @@
-# De-identification Lab (Option H)
+# De-identification Lab 
 
 A web app that anonymises a released dataset and attacks it before and after:
 
