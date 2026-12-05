@@ -8,10 +8,10 @@ Every step below is a button or command in the system we built.
 ## Roles
 | Role | Person | Responsibility |
 |---|---|---|
-| Incident lead / data steward | Salma | opens the incident, withdraws, decides on re-release |
-| Technical assessor | Jomana | re-runs attacks, finds the cause |
-| Pipeline owner | Jana | builds the strengthened release |
-| Communications + evaluation | Nermeen | notifications, utility impact of the new release |
+| Incident lead | Jomana | decides and coordinates, signs off the re-release |
+| Data steward | Salma | operates the system: opens the incident, records each step, publishes the new release |
+| Technical assessor | Jana | re-runs the attacks, finds the cause, proposes stronger settings |
+| Communications + records | Nermeen | notifications, keeps the record, screenshots for the report |
 
 ## Timeline
 | When | Step | How, in the system |
@@ -32,7 +32,7 @@ Every step below is a button or command in the system we built.
 ## Continuity: what if parts of the system fail
 | Failure | Action |
 |---|---|
-| App down | releases are files: `instance/releases/*.csv.enc`. Run with Docker (`DevOps/docker-compose.yml`) on another machine with the same `instance/` folder |
+| App down | releases are files: `instance/releases/*.csv.enc`. Run with Docker (`DevOps/docker-compose.yml`) on another machine with the same `instance/` folder. Recorded results stay available offline in `docs/demo_backup.html` |
 | Master key lost | `.enc` files cannot be read. Restore the key from the offline backup; if none, re-download UCI data, re-encrypt, and regenerate releases from the recorded parameters |
 | Master key leaked | treat as a breach: new key, re-encrypt (`tools/encrypt_dataset.py`), reset all passwords and MFA (`tools/reset_password.py --reset-mfa`), review the audit log |
 | Steward locked out | `python tools/reset_password.py steward --reset-mfa` (needs server access + key). Logged as `users.cli_reset` |
@@ -40,6 +40,7 @@ Every step below is a button or command in the system we built.
 | Audit log tampered | *Verify integrity* shows the first broken line. Keep the file as evidence and compare with backups |
 
 ## Test it (tabletop + live)
-1. Publish k=5, l=2. 2. Researcher downloads it. 3. Open an incident.
-4. Researcher download now fails (410). 5. Assess, notify, strengthen (k=10, t=0.3), close.
+1. Steward publishes k=5, l=2. 2. Researcher downloads it. 3. Incident lead announces the scenario; steward opens an incident.
+4. Researcher download now fails (410). 5. Assess, notify (DPO, regulator), strengthen (suggested k=10, l=2, t=0.3), close with lessons learned.
 6. Show the timeline and the audit log, then *Verify integrity*.
+7. Record the date, duration, what worked and what changed in `docs/BUILD_LOG.md` and report Section 4.
