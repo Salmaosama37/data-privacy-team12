@@ -314,7 +314,8 @@ async function loadIncidents() {
         "<label class='inline'><input type='checkbox' data-party='" + esc(k) + "' data-for='" + id + "'" + (i.notifications[k] ? " checked disabled" : "") + "> " + esc(v) + "</label>").join("") +
         "<button data-act='notify' data-id='" + id + "'>3. Record notifications</button></div>";
       const sg = i.suggestion || { k: 10, l: 2, t: 0.3 };
-      body += "<div class='row'>k <input type='number' class='narrowin' id='sk-" + id + "' value='" + esc(sg.k) + "'> l <input type='number' class='narrowin' id='sl-" + id + "' value='" + esc(sg.l) + "'>" +
+      if (i.new_release_id) body += "<p class='muted'>4. Re-released as " + esc(i.new_release_id) + "</p>";
+      else body += "<div class='row'>k <input type='number' class='narrowin' id='sk-" + id + "' value='" + esc(sg.k) + "'> l <input type='number' class='narrowin' id='sl-" + id + "' value='" + esc(sg.l) + "'>" +
         " t <input class='narrowin' id='st-" + id + "' value='" + esc(sg.t === null ? "off" : sg.t) + "'>" +
         "<button data-act='strengthen' data-id='" + id + "'>4. Strengthen and re-release</button></div>";
       body += "<div class='row'><input class='grow' id='ll-" + id + "' placeholder='Lessons learned (required to close)'>" +
