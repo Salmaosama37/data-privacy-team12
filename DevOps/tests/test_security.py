@@ -139,6 +139,8 @@ def test_release_policy_and_incident_flow(app):
                   headers=h).status_code == 200
     new = s.post("/api/incidents/%s/strengthen" % iid, json=a["suggestion"], headers=h).get_json()
     assert new["new_release_id"]
+    again = s.post("/api/incidents/%s/strengthen" % iid, json=a["suggestion"], headers=h)
+    assert again.status_code == 409          # drill lesson: no duplicate re-release
     assert s.post("/api/incidents/%s/close" % iid, json={"lessons": "default k=10"},
                   headers=h).get_json()["status"] == "closed"
     assert r.get("/api/releases/%s/download" % new["new_release_id"]).status_code == 200

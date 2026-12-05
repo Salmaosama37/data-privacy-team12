@@ -498,6 +498,8 @@ def create_app(data_dir=None, instance_dir=None, tls=None):
         inc = gov.get_incident(iid)
         if inc is None:
             return jsonify(error="No such incident."), 404
+        if inc.get("new_release_id"):          # drill lesson: one re-release per incident
+            return jsonify(error="Already re-released as %s." % inc["new_release_id"]), 409
         rel = gov.get_release(inc["release_id"])
         if not exp.ready or exp.spec.key != rel["dataset"] or exp.seed != rel["seed"]:
             exp.prepare(rel["dataset"], rel["seed"])
