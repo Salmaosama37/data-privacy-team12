@@ -1,8 +1,9 @@
 # Live demo script (8-10 min, everyone speaks)
 
 Before: app running, accounts enrolled in phones, `tools/totp_now.py` as backup,
-`data/*.enc` encrypted, HTTPS certificate made. Run `python tools/make_charts.py`
-earlier as a backup if the live sweep is slow.
+`data/*.enc` encrypted, HTTPS certificate made. 15 minutes before: *Load and prepare*
+and *Run sweep* once so results are cached. Keep `docs/demo_backup.html` open in a
+background tab: if the live app fails, switch to it.
 
 1. **Jomana: the problem (1.5 min)**. Analyst login (password + MFA). Prepare.
    Show 18% unique QI combinations, and the masking table (names, phone, national ID gone).
@@ -19,4 +20,4 @@ earlier as a backup if the live sweep is slow.
    release withdrawn, researcher download now gives 410. Assess, notify, strengthen, close.
    Admin tab: audit log, *Verify integrity*.
 5. **Anyone: security evidence (1 min)**. `type data\adult.data.enc` (unreadable),
-   HTTPS badge, `python -m pytest DevOps/tests -q` (30 passed).
+   HTTPS badge, `python -m pytest DevOps/tests -q` (35 passed).
